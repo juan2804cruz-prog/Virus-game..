@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Batalla Espacial 👾</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  overflow:hidden;
+  background:linear-gradient(to bottom,#000814,#001d3d);
+}
+
+.stars{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:url("https://www.transparenttextures.com/patterns/stardust.png");
+  animation:moveStars 40s linear infinite;
+  z-index:-1;
+  opacity:0.4;
+}
+
+@keyframes moveStars{
+  from{background-position:0 0;}
+  to{background-position:0 1000px;}
+}
+
+#lifeContainer{
+  width:80%;
+  height:20px;
+  background:#333;
+  margin:10px auto;
+  border-radius:10px;
+}
+
+#lifeBar{
+  height:100%;
+  width:100%;
+  background:linear-gradient(to right,red,orange);
+  border-radius:10px;
+  transition:width 0.3s;
+}
+
+#game{
+  position:relative;
+  width:100%;
+  height:350px;
+  background:rgba(0,0,0,0.3);
+  overflow:hidden;
+  border-top:2px solid cyan;
+  border-bottom:2px solid cyan;
+}
+
+#virus{
+  position:absolute;
+  font-size:70px;
+  top:60px;
+  left:0;
+}
+
+#player{
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:50px;
+}
+
+.option{
+  display:block;
+  margin:8px auto;
+  padding:10px;
+  width:260px;
+  background:#3b82f6;
+  border:none;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.correct{
+  background:#22c55e !important;
+}
+
+.incorrect{
+  background:#ef4444 !important;
+}
+
+.option:hover{
+  transform:scale(1.05);
+}
+
+button{
+  padding:8px 15px;
+  margin:10px;
+  border:none;
+  border-radius:6px;
+  background:#22c55e;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<h2>🧠 Batalla Espacial Contra el Virus 👾</h2>
+<div id="score">Puntos: 0</div>
+
+<div id="lifeContainer">
+  <div id="lifeBar"></div>
+</div>
+
+<div id="game">
+  <div id="virus">👾</div>
+  <div id="player">🧬</div>
+</div>
+
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button onclick="restartGame()">Reiniciar 🔁</button>
+
+<script>
+
+let questions = [
+{q:"¿Qué organelo produce energía?", options:["Núcleo","Mitocondria","Ribosoma","Membrana"], correct:1},
+{q:"¿Dónde se encuentra el ADN?", options:["Citoplasma","Mitocondria","Núcleo","Ribosoma"], correct:2},
+{q:"Transporte sin energía se llama...", options:["Activo","Pasivo","Endocitosis","Fagocitosis"], correct:1},
+{q:"¿Qué estructura protege la célula?", options:["Ribosoma","Membrana","Núcleo","Mitocondria"], correct:1},
+{q:"Proceso de entrada de agua a la célula", options:["Ósmosis","Difusión","Respiración","Fotosíntesis"], correct:0},
+{q:"Organelo que produce proteínas", options:["Mitocondria","Ribosoma","Núcleo","Membrana"], correct:1}
+];
+
+let life = 100;
+let score = 0;
+let current;
+let direction = 1;
+let pos = 0;
+
+let virus = document.getElementById("virus");
+let lifeBar = document.getElementById("lifeBar");
+
+function moveVirus(){
+  pos += 3 * direction;
+  if(pos > window.innerWidth - 90) direction = -1;
+  if(pos < 0) direction = 1;
+  virus.style.left = pos + "px";
+}
+setInterval(moveVirus,30);
+
+function loadQuestion(){
+  current = questions[Math.floor(Math.random()*questions.length)];
+  document.getElementById("question").innerText = current.q;
+  
+  let optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  current.options.forEach((opt,index)=>{
+    let btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.classList.add("option");
+    btn.onclick = ()=>checkAnswer(index,btn);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(index,btn){
+  let buttons = document.querySelectorAll(".option");
+
+  buttons.forEach((b,i)=>{
+    b.disabled = true;
+    if(i === current.correct){
+      b.classList.add("correct");
+    }
+  });
+
+  if(index === current.correct){
+    score += 10;
+    life -= 15;
+  } else {
+    btn.classList.add("incorrect");
+    score -= 5;
+    if(score < 0) score = 0;
+  }
+
+  updateScore();
+  lifeBar.style.width = life + "%";
+
+  setTimeout(()=>{
+    if(life <= 0){
+      alert("🏆 ¡Ganaste! Eliminaste al virus 👾");
+      restartGame();
+    } else {
+      loadQuestion();
+    }
+  },1000);
+}
+
+function updateScore(){
+  document.getElementById("score").innerText="Puntos: " + score;
+}
+
+function restartGame(){
+  life = 100;
+  score = 0;
+  lifeBar.style.width="100%";
+  updateScore();
+  loadQuestion();
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
